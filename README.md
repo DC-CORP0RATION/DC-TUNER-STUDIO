@@ -1,6 +1,6 @@
 # DC TUNER STUDIO
 
-Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La experiencia está diseñada para PC Windows 64-bit y Linux 64-bit, con una vista pública permanente y un servicio local opcional para acceder a la ECU por USB/serie.
+Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La entrega funciona en dos modos: **offline** desde Debian 12 con el servicio local y **online** como sitio web publicado para revisar la interfaz, la guía y los logs sin conectar la ECU.
 
 ## Qué incluye
 
@@ -17,15 +17,15 @@ Interfaz web de escritorio para calibración, telemetría y análisis de logs de
 
 ## Importante sobre hardware
 
-La web permanente funciona como interfaz, demostración y analizador de archivos. Los navegadores no pueden acceder directamente al puerto USB de una ECU de forma segura y universal. Para conexión real utiliza el servicio local incluido en el repositorio original `dcg0/DCtuneRstudio` desde la PC Windows o Linux, y abre esta interfaz desde el navegador local.
+La web funciona como interfaz, demostración y analizador de archivos. Los navegadores no acceden directamente al puerto USB: el servicio Flask local incluido en `dcg0/DCtuneRstudio` abre la ECU y sirve el panel en Debian 12. La operación offline no necesita internet; el modo online permite consultar el sitio desde cualquier navegador, pero no tiene acceso al USB local.
 
-El sitio público **no sube logs ni ejecuta comandos en la ECU**. El modo visible por defecto es simulación. Para hardware real, el puente local admite puertos COM de Windows y `/dev/ttyUSB*`/`/dev/ttyACM*` de Linux; Speeduino usa su perfil binario y MegaSquirt conserva el transporte genérico hasta seleccionar la variante exacta de firmware.
+El modo visible por defecto es simulación. Para hardware real, el puente local admite `/dev/ttyUSB*` y `/dev/ttyACM*`; Speeduino usa su perfil binario y MegaSquirt conserva el transporte genérico hasta seleccionar la variante exacta de firmware.
 
 ## Matriz de protocolos
 
 | Familia | Perfil de transporte | Lectura en el puente local |
 | --- | --- | --- |
-| Speeduino | USB/serie, 115200 8N1, petición `A`, 120 bytes little-endian | RPM, MAP, temperatura, AFR, avance, TPS y voltaje |
+| Speeduino | USB/serie Debian, 115200 8N1, petición `A`, 120 bytes little-endian | RPM, MAP, temperatura, AFR, avance, TPS y voltaje |
 | MegaSquirt-II / MS2-Extra | USB/serie, 115200; realtime con `a`, CAN ID y table index | Parser genérico y transporte; requiere `.ini` para offsets binarios |
 | MegaSquirt-III / MicroSquirt | Firmware Default, protocolo definido por `.ini`, posible CAN | Requiere seleccionar la definición exacta antes de leer/escribir tablas |
 
@@ -62,12 +62,8 @@ El build genera los archivos estáticos de Vite y el servidor de producción del
 
 ## Publicación
 
-El proyecto utiliza el scaffold `web-static` de Manus WebDev. Los recursos grandes se sirven desde Manus Storage. La imagen de portada se encuentra en:
-
-```text
-/manus-storage/1000033042_6e681eb2.png
-```
+El proyecto utiliza el scaffold `web-static` de Manus WebDev. Para la entrega offline, la imagen de portada se incluye localmente en `client/public/splash.jpg` y no depende de Manus Storage ni de internet. La copia JPEG optimizada mantiene la imagen proporcionada y queda por debajo del límite de publicación de medios.
 
 ## Estado del proyecto
 
-Esta versión está remasterizada para PC Windows/Linux. La web es permanente y el hardware real permanece separado en el servicio local para evitar exponer puertos serie, credenciales o comandos de ECU en internet.
+Esta versión está remasterizada para Debian 12 con operación offline y online. El hardware real permanece separado en el servicio local para evitar exponer puertos serie, credenciales o comandos de ECU en internet.
