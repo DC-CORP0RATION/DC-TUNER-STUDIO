@@ -60,14 +60,23 @@ const agentKnowledge: Array<[RegExp, string]> = [
 function GaugeCard({ label, value, unit, min, max, color, peak, icon: Icon }: { label: string; value: number; unit: string; min: number; max: number; color: string; peak?: string; icon: typeof Gauge }) {
   const progress = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
   const circumference = 2 * Math.PI * 48;
+  const sweepStart = 225;
+  const sweep = 270;
+  const angle = sweepStart + (progress / 100) * sweep;
+  const point = (radius: number, tick: number) => { const radians = (sweepStart + (tick / 8) * sweep) * Math.PI / 180; return { x: 60 + Math.cos(radians) * radius, y: 60 + Math.sin(radians) * radius }; };
+  const tickLabel = (tick: number) => { const number = min + ((max - min) * tick) / 8; return label === "AFR" ? number.toFixed(1) : Math.round(number).toLocaleString("es-MX"); };
   return (
     <div className="gauge-panel group">
       <div className="gauge-topline"><span>{label}</span><Icon size={15} /></div>
       <div className="gauge-face">
         <svg viewBox="0 0 120 120" className="gauge-ring" aria-hidden="true">
-          <circle cx="60" cy="60" r="48" className="gauge-track" />
-          <circle cx="60" cy="60" r="48" className="gauge-progress" style={{ stroke: color, strokeDasharray: circumference, strokeDashoffset: circumference - (circumference * progress) / 100 }} />
+          <circle cx="60" cy="60" r="48" className="gauge-track" strokeDasharray={`${circumference * .75} ${circumference * .25}`} />
+          <circle cx="60" cy="60" r="48" className="gauge-progress" style={{ stroke: color, strokeDasharray: `${circumference * .75} ${circumference * .25}`, strokeDashoffset: circumference * .25 + (circumference * .75 * (1 - progress / 100)), transform: "rotate(225deg)", transformOrigin: "60px 60px" }} />
+          {Array.from({ length: 33 }, (_, index) => { const tick = index / 4; const outer = point(46, tick); const inner = point(index % 4 === 0 ? 39 : 42, tick); return <line key={index} x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} className={index % 4 === 0 ? "gauge-major-tick" : "gauge-minor-tick"} />; })}
+          {Array.from({ length: 9 }, (_, index) => { const text = point(31, index); return <text key={index} x={text.x} y={text.y} className="gauge-label" textAnchor="middle" dominantBaseline="middle">{tickLabel(index)}</text>; })}
           <circle cx="60" cy="60" r="39" className="gauge-inner" />
+          <line x1="60" y1="60" x2="60" y2="28" className="gauge-needle" style={{ stroke: color, transform: `rotate(${angle - 270}deg)`, transformOrigin: "60px 60px" }} />
+          <circle cx="60" cy="60" r="4" className="gauge-hub" style={{ fill: color }} />
         </svg>
         <div className="gauge-readout"><strong>{value.toLocaleString("es-MX", { maximumFractionDigits: label === "AFR" ? 1 : 0 })}</strong><small>{unit}</small></div>
       </div>

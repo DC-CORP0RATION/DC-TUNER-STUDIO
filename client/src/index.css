@@ -67,11 +67,16 @@ h3 { color: #e9f5f8; font-size: 14px; }
 .gauge-topline { color: #8299a3; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
 .gauge-topline svg { color: #4ea6c6; }
 .gauge-face { position: relative; display: grid; place-items: center; height: 184px; }
-.gauge-ring { width: 175px; height: 175px; transform: rotate(-132deg); }
+.gauge-ring { width: 175px; height: 175px; overflow: visible; }
 .gauge-track, .gauge-progress { fill: none; stroke-width: 7; stroke-linecap: round; }
 .gauge-track { stroke: #1d323c; }
 .gauge-progress { filter: drop-shadow(0 0 5px currentColor); transition: stroke-dashoffset .2s ease; }
 .gauge-inner { fill: none; stroke: #14262e; stroke-width: 1; }
+.gauge-major-tick { stroke: #c5d9df; stroke-width: 1.25; opacity: .9; }
+.gauge-minor-tick { stroke: #58737e; stroke-width: .7; opacity: .75; }
+.gauge-label { fill: #9cb1b8; font-size: 4.1px; font-weight: 700; letter-spacing: .02em; }
+.gauge-needle { stroke-width: 1.35; stroke-linecap: round; filter: drop-shadow(0 0 2px currentColor); transition: transform .2s ease; }
+.gauge-hub { stroke: #eaf8fb; stroke-width: 1; }
 .gauge-readout { position: absolute; display: flex; flex-direction: column; align-items: center; margin-top: 8px; }
 .gauge-readout strong { color: #eefaff; font-family: Georgia, serif; font-size: 29px; font-weight: 400; letter-spacing: -.04em; }
 .gauge-readout small { margin-top: 3px; color: #748b96; font-size: 9px; font-weight: 800; letter-spacing: .15em; }

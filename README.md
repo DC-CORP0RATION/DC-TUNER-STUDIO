@@ -1,6 +1,6 @@
 # DC TUNER STUDIO
 
-Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La experiencia está diseñada para usarse en PC con Windows o Linux, con una vista pública permanente y un servicio local opcional para acceder a la ECU por USB/serie.
+Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La experiencia está diseñada para PC Windows 64-bit y Linux 64-bit, con una vista pública permanente y un servicio local opcional para acceder a la ECU por USB/serie.
 
 ## Qué incluye
 
@@ -19,7 +19,17 @@ Interfaz web de escritorio para calibración, telemetría y análisis de logs de
 
 La web permanente funciona como interfaz, demostración y analizador de archivos. Los navegadores no pueden acceder directamente al puerto USB de una ECU de forma segura y universal. Para conexión real utiliza el servicio local incluido en el repositorio original `dcg0/DCtuneRstudio` desde la PC Windows o Linux, y abre esta interfaz desde el navegador local.
 
-El sitio público **no sube logs ni ejecuta comandos en la ECU**. El modo visible por defecto es simulación.
+El sitio público **no sube logs ni ejecuta comandos en la ECU**. El modo visible por defecto es simulación. Para hardware real, el puente local admite puertos COM de Windows y `/dev/ttyUSB*`/`/dev/ttyACM*` de Linux; Speeduino usa su perfil binario y MegaSquirt conserva el transporte genérico hasta seleccionar la variante exacta de firmware.
+
+## Matriz de protocolos
+
+| Familia | Perfil de transporte | Lectura en el puente local |
+| --- | --- | --- |
+| Speeduino | USB/serie, 115200 8N1, petición `A`, 120 bytes little-endian | RPM, MAP, temperatura, AFR, avance, TPS y voltaje |
+| MegaSquirt-II / MS2-Extra | USB/serie, 115200; realtime con `a`, CAN ID y table index | Parser genérico y transporte; requiere `.ini` para offsets binarios |
+| MegaSquirt-III / MicroSquirt | Firmware Default, protocolo definido por `.ini`, posible CAN | Requiere seleccionar la definición exacta antes de leer/escribir tablas |
+
+No se mezclan offsets de Speeduino con MegaSquirt y no se habilitan escrituras automáticas sin una definición de firmware confirmada.
 
 ## Desarrollo
 
