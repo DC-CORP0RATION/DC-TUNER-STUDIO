@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC TUNER STUDIO: backend web local para Windows y Linux 64-bit.
+"""DC TUNER STUDIO: backend web local para Debian 12 offline/online.
 
 El proceso no necesita internet. Cuando existe pyserial lee una ECU por
 /dev/ttyUSB* o /dev/ttyACM*. Sin una ECU conectada, el modo simulación permite
@@ -32,7 +32,24 @@ except ImportError:  # El instalador ofrece python3-serial; el simulador sigue d
     serial = None
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path(os.environ.get("DCTUNER_DATA_DIR", str(Path.home() / "DC-TUNER-STUDIO-data" if os.name == "nt" else "/var/lib/dctuner")))
+def writable_data_dir() -> Path:
+    """Elige una ruta persistente y escribible tanto instalado como en desarrollo."""
+    configured = os.environ.get("DCTUNER_DATA_DIR")
+    candidates = [Path(configured)] if configured else []
+    candidates.extend([Path("/var/lib/dctuner"), Path.home() / ".local" / "share" / "dctuner"])
+    for candidate in candidates:
+        try:
+            candidate.mkdir(parents=True, exist_ok=True)
+            probe = candidate / ".write-test"
+            probe.touch(exist_ok=True)
+            probe.unlink(missing_ok=True)
+            return candidate
+        except OSError:
+            continue
+    raise RuntimeError("No hay una carpeta escribible para los datos de DC TUNER STUDIO")
+
+
+DATA_DIR = writable_data_dir()
 LOG_DIR = Path(os.environ.get("DCTUNER_LOG_DIR", str(DATA_DIR / "logs")))
 MAP_DIR = Path(os.environ.get("DCTUNER_MAP_DIR", str(DATA_DIR / "maps")))
 DEFAULT_PORT = os.environ.get("DCTUNER_PORT", "COM3" if os.name == "nt" else "/dev/ttyUSB0")
