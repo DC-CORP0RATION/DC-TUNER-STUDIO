@@ -1,5 +1,9 @@
 # DC TUNER STUDIO
 
+![DC TUNER STUDIO](client/public/splash.jpg)
+
+> Estudio web local para calibración, telemetría y análisis de registros de MegaSquirt y Speeduino en Debian 12.
+
 Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La entrega funciona en dos modos: **offline** desde Debian 12 con el servicio local y **online** como sitio web publicado para revisar la interfaz, la guía y los logs sin conectar la ECU.
 
 ## Qué incluye
@@ -67,3 +71,14 @@ El proyecto utiliza el scaffold `web-static` de Manus WebDev. Para la entrega of
 ## Estado del proyecto
 
 Esta versión está remasterizada para Debian 12 con operación offline y online. El hardware real permanece separado en el servicio local para evitar exponer puertos serie, credenciales o comandos de ECU en internet.
+
+## Estructura del repositorio
+
+```text
+client/                 interfaz React publicada y modo online
+local-bridge/           servidor Flask, serie, Speeduino y servicio Debian 12
+local-bridge/tests/     pruebas del parser y de la API local
+client/public/splash.jpg portada incluida para uso offline
+```
+
+Para instalar el puente en Debian 12, entra en `local-bridge/` y ejecuta `sudo sh instalador.sh`. Después abre el panel local en `http://192.168.50.10:8080/`. Para trabajar online, usa la publicación WebDev del sitio; el modo online no tiene acceso al USB de la PC.
