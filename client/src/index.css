@@ -40,6 +40,19 @@ button:disabled { cursor: not-allowed; opacity: .42; }
 .breadcrumb b { color: #e7f3f7; font-weight: 600; }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .connection-pill, .status-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #1f4c47; border-radius: 30px; color: #8be7b8; background: rgba(20, 111, 84, .12); font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.connection-indicator { display: inline-flex; align-items: center; gap: 8px; min-width: 188px; padding: 9px 12px; border: 1px solid #2a5f4f; border-radius: 10px; color: #8be7b8; background: rgba(20, 111, 84, .14); transition: .2s ease; }
+.connection-indicator.compact { min-width: auto; padding: 7px 10px; border-radius: 30px; }
+.connection-icon { display: grid; place-items: center; }
+.connection-copy { display: grid; gap: 2px; }
+.connection-copy b { font-size: 9px; letter-spacing: .1em; }
+.connection-copy small { color: #7da795; font-size: 9px; letter-spacing: .02em; }
+.connection-pulse { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor; animation: connection-pulse 1.7s infinite; }
+.connection-simulation { border-color: #705b2d; color: #f5c76e; background: rgba(154, 111, 23, .14); }
+.connection-simulation .connection-copy small { color: #b39b67; }
+.connection-disconnected, .connection-error { border-color: #793e3a; color: #ff8a7d; background: rgba(151, 37, 35, .16); }
+.connection-disconnected .connection-copy small, .connection-error .connection-copy small { color: #c58a83; }
+.side-connection-disconnected, .side-connection-error { color: #ff8a7d !important; }
+@keyframes connection-pulse { 0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; } 50% { box-shadow: 0 0 0 5px transparent; opacity: .7; } }
 .user-chip { width: 31px; height: 31px; border: 1px solid #29414d; border-radius: 50%; color: #e8faff; background: #14222a; font-size: 10px; font-weight: 800; }
 .user-chip span { display: none; }
 .icon-button { display: inline-grid; place-items: center; width: 35px; height: 35px; border: 1px solid #243b46; border-radius: 8px; color: #94abb5; background: #10191e; transition: .18s ease; }

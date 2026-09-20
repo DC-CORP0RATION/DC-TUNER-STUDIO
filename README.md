@@ -23,6 +23,10 @@ Interfaz web de escritorio para calibración, telemetría y análisis de logs de
 
 La web funciona como interfaz, demostración y analizador de archivos. Los navegadores no acceden directamente al puerto USB: el servicio Flask local incluido en `dcg0/DCtuneRstudio` abre la ECU y sirve el panel en Debian 12. La operación offline no necesita internet; el modo online permite consultar el sitio desde cualquier navegador, pero no tiene acceso al USB local.
 
+### Indicador de conexión
+
+La cabecera y el panel lateral muestran en tiempo real uno de cuatro estados: **ECU conectada**, **simulación**, **ECU desconectada** o **error de conexión**. El navegador consulta `/api/status` cada 500 ms; cuando una ECU conectada deja de responder aparece una alerta visible y una notificación, y cuando vuelve a responder se notifica la recuperación de la telemetría.
+
 El modo visible por defecto es simulación. Para hardware real, el puente local admite `/dev/ttyUSB*` y `/dev/ttyACM*`; Speeduino usa su perfil binario y MegaSquirt conserva el transporte genérico hasta seleccionar la variante exacta de firmware.
 
 ## Matriz de protocolos
