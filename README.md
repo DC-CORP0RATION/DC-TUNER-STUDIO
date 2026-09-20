@@ -27,6 +27,10 @@ La web funciona como interfaz, demostración y analizador de archivos. Los naveg
 
 La cabecera y el panel lateral muestran en tiempo real uno de cuatro estados: **ECU conectada**, **simulación**, **ECU desconectada** o **error de conexión**. El navegador consulta `/api/status` cada 500 ms; cuando una ECU conectada deja de responder aparece una alerta visible y una notificación, y cuando vuelve a responder se notifica la recuperación de la telemetría.
 
+### Lucy, asistente local
+
+El chat integrado se llama **Lucy** y usa `client/public/lucy.jpg` como avatar local, sin depender de internet. Su base de conocimiento cubre instalación Debian 12, puertos USB/TTY, permisos `dialout`, baudrate 8N1, protocolos Speeduino y MegaSquirt, archivos INI/MSQ/BIN, RPM, VSS, AFR, MAP, CLT, voltaje, tablas VE/Spark, CSV/LOG, VE Analyze, respaldos, DTC, actuadores, errores del servicio y seguridad de pruebas. Las respuestas son informativas y no habilitan por sí solas escritura peligrosa en la ECU.
+
 El modo visible por defecto es simulación. Para hardware real, el puente local admite `/dev/ttyUSB*` y `/dev/ttyACM*`; Speeduino usa su perfil binario y MegaSquirt conserva el transporte genérico hasta seleccionar la variante exacta de firmware.
 
 ## Matriz de protocolos
