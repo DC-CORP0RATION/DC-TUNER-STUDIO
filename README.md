@@ -4,7 +4,7 @@
 
 > Estudio web local para calibración, telemetría y análisis de registros de MegaSquirt y Speeduino en Debian 12.
 
-Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La entrega funciona en dos modos: **offline** desde Debian 12 con el servicio local y **online** como sitio web publicado para revisar la interfaz, la guía y los logs sin conectar la ECU.
+Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La entrega funciona con **ECU real únicamente**: el modo offline en Debian 12 conecta USB/serie y el sitio online sirve como interfaz de configuración/documentación, pero nunca inventa ni simula datos de motor.
 
 ## Qué incluye
 
@@ -21,7 +21,7 @@ Interfaz web de escritorio para calibración, telemetría y análisis de logs de
 
 ## Importante sobre hardware
 
-La web funciona como interfaz, demostración y analizador de archivos. Los navegadores no acceden directamente al puerto USB: el servicio Flask local incluido en `dcg0/DCtuneRstudio` abre la ECU y sirve el panel en Debian 12. La operación offline no necesita internet; el modo online permite consultar el sitio desde cualquier navegador, pero no tiene acceso al USB local.
+La web funciona como interfaz y analizador de archivos reales. Los navegadores no acceden directamente al puerto USB: el servicio Flask local incluido en `dcg0/DCtuneRstudio` abre la ECU y sirve el panel en Debian 12. La operación offline no necesita internet; el modo online permite consultar la configuración, pero no tiene acceso al USB local ni muestra telemetría inventada.
 
 ### Indicador de conexión
 

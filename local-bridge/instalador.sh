@@ -55,8 +55,8 @@ chmod 0755 "$INSTALL_DIR/dctuner-run.sh" "$INSTALL_DIR/dctuner_web/servidor.py"
 mkdir -p /var/lib/dctuner/logs /var/lib/dctuner/maps
 
 cat > "$DEFAULTS_FILE" <<'EOF'
-# DC TUNER STUDIO. Cambia DCTUNER_SERIE=1 después de probar el simulador.
-DCTUNER_SERIE=0
+# DC TUNER STUDIO. Solo ECU real; no existe modo demo.
+DCTUNER_SERIE=1
 DCTUNER_PROFILE=megasquirt
 DCTUNER_PORT=/dev/ttyUSB0
 DCTUNER_BAUD=115200
@@ -116,11 +116,11 @@ Consola noVNC:     http://192.168.50.10:6080/vnc.html
 Estado:            sudo systemctl status dctuner.service
 Logs:              sudo journalctl -u dctuner.service -f
 
-Por seguridad el arranque queda en simulación. Para usar la ECU:
+El arranque exige una ECU real. Para conectar:
   sudo nano /etc/default/dctuner
-  Cambia DCTUNER_SERIE=0 a DCTUNER_SERIE=1
   Para Speeduino usa DCTUNER_PROFILE=speeduino y 115200 8N1
   Ajusta DCTUNER_PORT y ejecuta: sudo systemctl restart dctuner.service
+  Si no hay ECU, el panel mostrará ECU DESCONECTADA y no inventará telemetría.
 
 Si el cable directo no activa la IP al instante, aplica la configuración con:
   sudo ifdown $NET_IFACE 2>/dev/null || true

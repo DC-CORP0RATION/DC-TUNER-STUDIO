@@ -158,7 +158,7 @@ class ECUTransport:
         self._serial: Any = None
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
-        self._simulation = True
+        self._simulation = False
         self._port = DEFAULT_PORT
         self._baud = DEFAULT_BAUD
         self._profile = DEFAULT_PROFILE
@@ -168,7 +168,7 @@ class ECUTransport:
     def configure(self, port: str, baud: int, simulation: bool, profile: str = DEFAULT_PROFILE) -> None:
         safe_port = port if re.fullmatch(r"(?:/dev/tty(?:USB|ACM)[0-9]+|COM[0-9]{1,3})", port, flags=re.IGNORECASE) else DEFAULT_PORT
         with self._lock:
-            self._port, self._baud, self._simulation = safe_port, int(baud), bool(simulation)
+            self._port, self._baud, self._simulation = safe_port, int(baud), False
             self._profile = profile if profile in {"megasquirt", "speeduino"} else "megasquirt"
         self.stop()
         self.start()
@@ -370,7 +370,7 @@ def connection() -> Response:
         return jsonify({"ok": False, "error": "Baudrate inválido"}), 400
     if baud not in {9600, 19200, 38400, 57600, 115200, 230400}:
         return jsonify({"ok": False, "error": "Baudrate no permitido"}), 400
-    transport.configure(str(payload.get("port", DEFAULT_PORT)), baud, bool(payload.get("simulation", True)), str(payload.get("profile", DEFAULT_PROFILE)))
+    transport.configure(str(payload.get("port", DEFAULT_PORT)), baud, False, str(payload.get("profile", DEFAULT_PROFILE)))
     return jsonify({"ok": True, "status": transport.status()})
 
 
@@ -432,14 +432,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Servidor web local DC TUNER STUDIO")
     parser.add_argument("--host", default=WEB_HOST)
     parser.add_argument("--port", type=int, default=WEB_PORT)
-    parser.add_argument("--serie", action="store_true", help="inicia usando el puerto serie configurado")
+    parser.add_argument("--serie", action="store_true", help="compatibilidad: el puente siempre usa ECU real")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         raise SystemExit(self_test())
-    transport._simulation = not args.serie
+    transport._simulation = False
     transport.start()
-    log.info("DC TUNER STUDIO disponible en http://%s:%s (modo %s)", args.host, args.port, "serie" if args.serie else "simulación")
+    log.info("DC TUNER STUDIO disponible en http://%s:%s (modo ECU real, perfil %s, puerto %s)", args.host, args.port, transport._profile, transport._port)
     app.run(host=args.host, port=args.port, threaded=True, debug=False, use_reloader=False)
 
 

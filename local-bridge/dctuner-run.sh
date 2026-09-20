@@ -3,7 +3,7 @@
 set -eu
 
 . /etc/default/dctuner 2>/dev/null || true
-DCTUNER_SERIE=${DCTUNER_SERIE:-0}
+DCTUNER_SERIE=1
 DCTUNER_PROFILE=${DCTUNER_PROFILE:-megasquirt}
 DCTUNER_PORT=${DCTUNER_PORT:-/dev/ttyUSB0}
 DCTUNER_BAUD=${DCTUNER_BAUD:-115200}
@@ -36,8 +36,4 @@ if command -v Xvfb >/dev/null 2>&1; then
 fi
 
 cd /opt/dctuner/dctuner_web
-if [ "$DCTUNER_SERIE" = "1" ]; then
-  exec python3 servidor.py --host 0.0.0.0 --port "$DCTUNER_WEB_PORT" --serie
-else
-  exec python3 servidor.py --host 0.0.0.0 --port "$DCTUNER_WEB_PORT"
-fi
+exec python3 servidor.py --host 0.0.0.0 --port "$DCTUNER_WEB_PORT" --serie

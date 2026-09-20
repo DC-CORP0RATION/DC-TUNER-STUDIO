@@ -51,7 +51,7 @@ class ApiTests(unittest.TestCase):
     def setUp(self):
         self.client = servidor.app.test_client()
         servidor.transport.stop()
-        servidor.transport._simulation = True
+        servidor.transport._simulation = False
         servidor.transport.start()
 
     def tearDown(self):
@@ -67,12 +67,12 @@ class ApiTests(unittest.TestCase):
         response = self.client.post("/api/connection", json={"baud": 12345})
         self.assertEqual(response.status_code, 400)
 
-    def test_connection_accepts_windows_com_port_in_simulation(self):
-        response = self.client.post("/api/connection", json={"port": "COM7", "baud": 115200, "simulation": True, "profile": "megasquirt"})
+    def test_connection_accepts_real_serial_port_configuration(self):
+        response = self.client.post("/api/connection", json={"port": "COM7", "baud": 115200, "simulation": False, "profile": "megasquirt"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["status"]["port"], "COM7")
 
-    def test_simulation_blocks_command(self):
+    def test_command_blocks_without_real_ecu(self):
         response = self.client.post("/api/command", json={"command": "status"})
         self.assertEqual(response.status_code, 409)
         self.assertFalse(response.get_json()["ok"])

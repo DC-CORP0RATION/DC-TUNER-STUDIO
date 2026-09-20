@@ -1,8 +1,8 @@
 # DC TUNER STUDIO
 
-**DC TUNER STUDIO** es una interfaz web local para supervisar una ECU MegaSquirt o Speeduino desde una PC Windows o Linux 64-bit. La computadora que tiene conectado el USB ejecuta el backend y el navegador muestra el panel. No se requiere internet durante la operación local.
+**DC TUNER STUDIO** es una interfaz web local para supervisar una ECU MegaSquirt o Speeduino desde Debian 12 amd64. La computadora que tiene conectado el USB ejecuta el backend y el navegador muestra datos reales. No se requiere internet durante la operación local.
 
-> **Importante:** la interfaz arranca en modo simulación para que puedas comprobar la red y el panel sin enviar nada al vehículo. Activa el modo serie solamente después de verificar el puerto USB, la velocidad y la instalación eléctrica.
+> **Importante:** no existe modo demo. Si la ECU no responde, el panel muestra **ECU DESCONECTADA** y deja los valores en cero; nunca fabrica telemetría.
 
 Al abrirse, el programa muestra como portada splash la imagen `dctuner_web/splash.jpg` proporcionada para este proyecto. Después de la entrada inicial, la interfaz queda en **tema oscuro** y **español** de forma predeterminada. La navegación incluye Panel principal, Ajuste, Diagnóstico, Registro y análisis, y Configuración.
 
@@ -41,7 +41,7 @@ DCtuneRstudio/
 │   ├── index.html             # interfaz principal
 │   ├── styles.css             # estilos sin frameworks
 │   ├── panel.js               # actualización, gráfica y controles
-│   └── servidor.py            # API Flask, simulador y transporte serie
+│   └── servidor.py            # API Flask y transporte serie real
 ├── tests/test_servidor.py     # pruebas del parser y API
 └── README.md
 ```
@@ -107,14 +107,14 @@ Los adaptadores FTDI, CH340 y CP2102 normalmente aparecen como `/dev/ttyUSB0`. A
 La configuración está en `/etc/default/dctuner`:
 
 ```sh
-DCTUNER_SERIE=0
+DCTUNER_SERIE=1
 DCTUNER_PORT=/dev/ttyUSB0
 DCTUNER_BAUD=115200
 DCTUNER_WEB_PORT=8080
 DCTUNER_VNC_PORT=6080
 ```
 
-Cambia `DCTUNER_SERIE=0` a `DCTUNER_SERIE=1` cuando el simulador ya funcione. Reinicia:
+El servicio trabaja siempre en serie real. Ajusta el puerto, perfil y baudrate, y reinicia:
 
 ```sh
 sudo systemctl restart dctuner.service
