@@ -2,20 +2,20 @@
 
 ![DC TUNER STUDIO](client/public/splash.jpg)
 
-> Estudio web local para calibración, telemetría y análisis de registros de MegaSquirt y Speeduino en Debian 12.
+> Estudio web local para calibración, telemetría y análisis de registros de MegaSquirt y Speeduino en Linux y Windows de 32/64 bits.
 
 Interfaz web de escritorio para calibración, telemetría y análisis de logs de **MegaSquirt** y **Speeduino**. La entrega funciona con **ECU real únicamente**: el modo offline en Debian 12 conecta USB/serie y el sitio online sirve como interfaz de configuración/documentación, pero nunca inventa ni simula datos de motor.
 
 ## Qué incluye
 
 - Panel en vivo con **tacómetro circular**, **velocímetro circular**, AFR y temperatura CLT.
-- Simulador de telemetría para revisar la interfaz sin conectar una ECU.
+- Conexión ECU real únicamente por USB/serie; sin modo demo ni datos inventados.
 - Editor visual de tablas de ajuste con copia local, edición por celda y exportación.
 - Visor web de logs inspirado en los flujos de MegaLogViewer: CSV/LOG/TXT, filtros, gráfica y reproducción.
 - VE Analyze con sugerencia por celdas usando muestras del log y AFR objetivo 14.7.
 - Selector y documentación de perfiles MegaSquirt y Speeduino.
 - Guía de uso interactiva para instalar, conectar, probar, cargar mapas y analizar registros.
-- Mini agente local **Agente DC**, sin llamadas externas, que responde preguntas sobre la configuración de la aplicación, USB/serie, mapas, logs, AFR, RPM, velocidad y seguridad.
+- Mini agente local **Lucy**, sin llamadas externas, que responde preguntas sobre la configuración de la aplicación, USB/serie, mapas, logs, AFR, RPM, velocidad y seguridad.
 - Diagnóstico preparado para habilitarse con conexión local.
 - Interfaz oscura, responsive y optimizada para escritorio.
 
@@ -25,13 +25,13 @@ La web funciona como interfaz y analizador de archivos reales. Los navegadores n
 
 ### Indicador de conexión
 
-La cabecera y el panel lateral muestran en tiempo real uno de cuatro estados: **ECU conectada**, **simulación**, **ECU desconectada** o **error de conexión**. El navegador consulta `/api/status` cada 500 ms; cuando una ECU conectada deja de responder aparece una alerta visible y una notificación, y cuando vuelve a responder se notifica la recuperación de la telemetría.
+La cabecera y el panel lateral muestran en tiempo real uno de tres estados: **ECU conectada**, **ECU desconectada** o **error de conexión**. El navegador consulta `/api/status` cada 500 ms; cuando una ECU conectada deja de responder aparece una alerta visible y una notificación, y cuando vuelve a responder se notifica la recuperación de la telemetría.
 
 ### Lucy, asistente local
 
 El chat integrado se llama **Lucy** y usa `client/public/lucy.jpg` como avatar local, sin depender de internet. Su base de conocimiento cubre instalación Debian 12, puertos USB/TTY, permisos `dialout`, baudrate 8N1, protocolos Speeduino y MegaSquirt, archivos INI/MSQ/BIN, RPM, VSS, AFR, MAP, CLT, voltaje, tablas VE/Spark, CSV/LOG, VE Analyze, respaldos, DTC, actuadores, errores del servicio y seguridad de pruebas. Las respuestas son informativas y no habilitan por sí solas escritura peligrosa en la ECU.
 
-El modo visible por defecto es simulación. Para hardware real, el puente local admite `/dev/ttyUSB*` y `/dev/ttyACM*`; Speeduino usa su perfil binario y MegaSquirt conserva el transporte genérico hasta seleccionar la variante exacta de firmware.
+El puente local admite `/dev/ttyUSB*`, `/dev/ttyACM*` y puertos `COM*`; Speeduino usa su perfil binario y MegaSquirt conserva el transporte genérico hasta seleccionar la variante exacta de firmware.
 
 ## Matriz de protocolos
 
@@ -65,12 +65,12 @@ El build genera los archivos estáticos de Vite y el servidor de producción del
 
 ## Uso rápido
 
-1. Abre **Panel en vivo** y confirma que el simulador mueve tacómetro, velocímetro y AFR.
+1. Conecta la ECU, identifica el puerto COM/TTY y abre **Panel en vivo**; sin respuesta los medidores permanecen en cero.
 2. En **Guía de uso**, sigue los seis pasos de preparación.
 3. En **Ajuste de mapas**, carga o edita una copia de tu tabla; guarda una revisión antes de cambiar valores.
 4. En **Logs y VE Analyze**, abre un CSV, aplica filtros y revisa las señales.
 5. Ejecuta VE Analyze y revisa la sugerencia antes de aplicarla a la tabla local.
-6. Pregunta al **Agente DC** si necesitas ayuda con Speeduino, MegaSquirt, conexión, AFR, RPM, velocidad o seguridad.
+6. Pregunta a **Lucy** si necesitas ayuda con Speeduino, MegaSquirt, conexión, AFR, RPM, velocidad o seguridad.
 
 ## Publicación
 
@@ -78,15 +78,16 @@ El proyecto utiliza el scaffold `web-static` de Manus WebDev. Para la entrega of
 
 ## Estado del proyecto
 
-Esta versión está remasterizada para Debian 12 con operación offline y online. El hardware real permanece separado en el servicio local para evitar exponer puertos serie, credenciales o comandos de ECU en internet.
+Esta versión está preparada para Linux 32/64 bits y Windows 32/64 bits. El hardware real permanece separado en el servicio local para evitar exponer puertos serie, credenciales o comandos de ECU en internet. Consulta [PLATAFORMAS.md](PLATAFORMAS.md) para los cuatro arranques.
 
 ## Estructura del repositorio
 
 ```text
 client/                 interfaz React publicada y modo online
-local-bridge/           servidor Flask, serie, Speeduino y servicio Debian 12
+local-bridge/           servidor Flask, serie, Speeduino y lanzadores Linux/Windows
+PLATAFORMAS.md         matriz de Linux/Windows 32/64 bits y requisitos
 local-bridge/tests/     pruebas del parser y de la API local
 client/public/splash.jpg portada incluida para uso offline
 ```
 
-Para instalar el puente en Debian 12, entra en `local-bridge/` y ejecuta `sudo sh instalador.sh`. Después abre el panel local en `http://192.168.50.10:8080/`. Para trabajar online, usa la publicación WebDev del sitio; el modo online no tiene acceso al USB de la PC.
+Para instalar el puente Debian 12, entra en `local-bridge/` y ejecuta `sudo sh instalador.sh`. Para Linux 32/64 bits usa `sudo sh instalar-linux.sh`; para Windows 32/64 bits instala Python de la misma arquitectura, `pip install -r requirements.txt` y ejecuta `arrancar-windows.bat`. Los cuatro paquetes listos están en `releases/`. Después abre el panel local en `http://127.0.0.1:8080/`. Para trabajar online, usa la publicación WebDev del sitio; el modo online no tiene acceso al USB de la PC.

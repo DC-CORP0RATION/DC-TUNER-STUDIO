@@ -157,7 +157,7 @@ Si el panel no abre desde la laptop, verifica el enlace físico, la IP de ambos 
 
 ## Seguridad y operación
 
-La aplicación escucha en todas las interfaces porque el uso previsto es una red directa. No la publiques en internet ni la conectes a una red compartida sin colocar una protección adicional. La terminal se mantiene bloqueada en simulación y limita los comandos a texto ASCII corto. El borrado de DTC, las pruebas de actuadores y la escritura de mapas deben implementarse mediante un perfil de ECU explícito; no se simulan como si fueran operaciones reales.
+La aplicación escucha en todas las interfaces porque el uso previsto es una red directa. No la publiques en internet ni la conectes a una red compartida sin colocar una protección adicional. La terminal solo intenta enviar comandos cuando existe un puerto serie real abierto y limita los comandos a texto ASCII corto. El borrado de DTC, las pruebas de actuadores y la escritura de mapas requieren un perfil de ECU explícito.
 
 Los registros CSV se guardan en `/var/lib/dctuner/logs`. El botón **EXPORTAR CSV** descarga la ventana de telemetría retenida en memoria. Para conservar sesiones completas, inicia **GRABAR** antes de la prueba.
 
@@ -178,10 +178,10 @@ python3 -m unittest discover -s tests -v
 python3 dctuner_web/servidor.py --self-test
 ```
 
-Para iniciar manualmente en simulación:
+Para iniciar manualmente en modo ECU real:
 
 ```sh
-python3 dctuner_web/servidor.py --host 0.0.0.0 --port 8080
+python3 dctuner_web/servidor.py --host 0.0.0.0 --port 8080 --serie
 ```
 
 ## Resumen de direcciones

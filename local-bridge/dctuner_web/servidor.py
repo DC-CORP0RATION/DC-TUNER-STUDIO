@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""DC TUNER STUDIO: backend web local para Debian 12 offline/online.
+"""DC TUNER STUDIO: backend web local multiplataforma, solo ECU real.
 
 El proceso no necesita internet. Cuando existe pyserial lee una ECU por
-/dev/ttyUSB* o /dev/ttyACM*. Sin una ECU conectada, el modo simulación permite
-probar la interfaz sin enviar comandos al vehículo.
+/dev/ttyUSB*, /dev/ttyACM* o COM*. Sin una ECU conectada no genera telemetría,
+no simula valores y bloquea los comandos dirigidos al vehículo.
 """
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ import csv
 import io
 import json
 import logging
-import math
 import os
 import re
 import threading
@@ -28,7 +27,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 try:
     import serial
     from serial import SerialException
-except ImportError:  # El instalador ofrece python3-serial; el simulador sigue disponible.
+except ImportError:  # El instalador ofrece pyserial; sin él se muestra error de conexión.
     serial = None
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -158,24 +157,23 @@ class ECUTransport:
         self._serial: Any = None
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
-        self._simulation = False
         self._port = DEFAULT_PORT
         self._baud = DEFAULT_BAUD
         self._profile = DEFAULT_PROFILE
         self._last_error = "Sin conexión"
         self._lock = threading.Lock()
 
-    def configure(self, port: str, baud: int, simulation: bool, profile: str = DEFAULT_PROFILE) -> None:
+    def configure(self, port: str, baud: int, simulation: bool = False, profile: str = DEFAULT_PROFILE) -> None:
         safe_port = port if re.fullmatch(r"(?:/dev/tty(?:USB|ACM)[0-9]+|COM[0-9]{1,3})", port, flags=re.IGNORECASE) else DEFAULT_PORT
         with self._lock:
-            self._port, self._baud, self._simulation = safe_port, int(baud), False
+            self._port, self._baud = safe_port, int(baud)
             self._profile = profile if profile in {"megasquirt", "speeduino"} else "megasquirt"
         self.stop()
         self.start()
 
     def start(self) -> None:
         self._stop.clear()
-        target = self._simulation_loop if self._simulation else self._serial_loop
+        target = self._serial_loop
         self._thread = threading.Thread(target=target, name="dctuner-telemetry", daemon=True)
         self._thread.start()
 
@@ -193,17 +191,7 @@ class ECUTransport:
 
     def status(self) -> dict[str, Any]:
         item = self.store.latest()
-        return {"connected": item.status == "connected" or item.status == "simulated", "mode": "simulación" if self._simulation else "serie", "profile": self._profile, "port": self._port, "baud": self._baud, "serial_available": serial is not None, "last_error": self._last_error, "telemetry": telemetry_dict(item)}
-
-    def _simulation_loop(self) -> None:
-        tick = 0
-        while not self._stop.is_set():
-            tick += 1
-            phase = tick / 18.0
-            rpm = 950 + (math.sin(phase) * 650) + (math.sin(phase / 3) * 190)
-            item = Telemetry(timestamp=time.time(), rpm=max(0, rpm), temperature=86 + math.sin(phase / 5) * 3, pressure=98 + math.sin(phase) * 11, afr=14.6 + math.sin(phase * 1.4) * 0.45, load=32 + math.sin(phase / 2) * 14, advance=12 + math.sin(phase * 0.7) * 4, voltage=13.8 + math.sin(phase / 4) * 0.12, throttle=18 + math.sin(phase) * 9, status="simulated", source="simulador")
-            self.store.update(item)
-            self._stop.wait(0.10)
+        return {"connected": item.status == "connected", "mode": "serie", "profile": self._profile, "port": self._port, "baud": self._baud, "serial_available": serial is not None, "last_error": self._last_error, "telemetry": telemetry_dict(item)}
 
     def _serial_loop(self) -> None:
         if serial is None:
@@ -257,8 +245,6 @@ class ECUTransport:
         command = command.strip()
         if not command or len(command) > 120 or any(ord(ch) < 32 and ch not in "\r\n\t" for ch in command):
             return False, "Comando vacío o inválido"
-        if self._simulation:
-            return False, "El modo simulación no envía comandos a la ECU"
         if not self._serial:
             return False, "La ECU no está conectada"
         try:
@@ -437,7 +423,6 @@ def main() -> None:
     args = parser.parse_args()
     if args.self_test:
         raise SystemExit(self_test())
-    transport._simulation = False
     transport.start()
     log.info("DC TUNER STUDIO disponible en http://%s:%s (modo ECU real, perfil %s, puerto %s)", args.host, args.port, transport._profile, transport._port)
     app.run(host=args.host, port=args.port, threaded=True, debug=False, use_reloader=False)
