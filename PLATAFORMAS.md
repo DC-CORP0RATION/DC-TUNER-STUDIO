@@ -63,3 +63,20 @@ Speeduino usa el perfil binario primario documentado, normalmente 115200 8N1 y p
 ## Qué falta para certificar hardware
 
 La compatibilidad de arquitectura está preparada y probada por código, pero una certificación de telemetría necesita una prueba física en cada combinación: Linux 32-bit, Linux 64-bit, Windows 32-bit y Windows 64-bit, con el adaptador USB real y una ECU Speeduino/MegaSquirt. También hay que confirmar permisos/driver, COM o TTY, baudrate, firmware, trama recibida y lectura de RPM/MAP/AFR/temperatura/voltaje antes de habilitar operaciones de ajuste.
+
+
+## Raspberry Pi
+
+| Variante | Arquitectura | Arranque | Estado |
+|---|---|---|---|
+| Raspberry Pi OS 32 bits | ARMv6/ARMv7 | `sudo sh local-bridge/instalar-raspberry.sh` | Preparada |
+| Raspberry Pi OS 64 bits | ARM64/aarch64 | `sudo sh local-bridge/instalar-raspberry.sh` | Preparada |
+
+El instalador usa los paquetes de Raspberry Pi OS/Debian, crea el servicio `dctuner-raspberry`, configura `/dev/ttyUSB0` como puerto inicial y selecciona Speeduino como perfil inicial. Cambia `DCTUNER_PORT`, `DCTUNER_BAUD` y `DCTUNER_PROFILE` en `/etc/default/dctuner-raspberry` si tu instalación usa otro puerto o MegaSquirt.
+
+```bash
+sudo systemctl status dctuner-raspberry
+curl http://127.0.0.1:8080/api/health
+```
+
+La variante ARM es un paquete de código Python/Flask y no requiere compilar un ejecutable nativo. La arquitectura depende del Python instalado por Raspberry Pi OS.
