@@ -3,7 +3,7 @@
 https://mmesudo.github.io/ROJO-INSTALACIONES-/
 
 <p align="center">
-  <a href="https://github.com/dcg0/DC-TUNER-STUDIO/actions/workflows/security.yml"><img src="https://github.com/dcg0/DC-TUNER-STUDIO/actions/workflows/security.yml/badge.svg" alt="Security checks"></a>
+  <a href="https://github.com/dcg0/DC-TUNER-STUDIO/actions/workflows/ src="https://github.com/dcg0/DC-TUNER-STUDIO/actions/workflows/security.yml/badge.svg" alt="Security checks"></a>
   <a href="https://github.com/dcg0/DC-TUNER-STUDIO/security"><img src="https://img.shields.io/badge/security-policy-available-176b46" alt="Security policy available"></a>
 </p>
 
