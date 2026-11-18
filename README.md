@@ -2,9 +2,7 @@
 
 https://mmesudo.github.io/ROJO-INSTALACIONES-/
  href="https://github.com/dcg0/DC-TUNER-STUDIO
-  <a href="https://github.com/dcg0/DC-TUNER-STUDIO/security"><img src="https://img.shields.io/badge/security-policy-available-176b46" alt="Security policy available"></a>
-</p>
-
+  
 ![DC TUNER STUDIO](client/public/splash.jpg)
 
 > Estudio web local para calibración, telemetría y análisis de registros de MegaSquirt y Speeduino en Linux y Windows de 32/64 bits.
